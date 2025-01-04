@@ -1,9 +1,11 @@
 {
   "domain": "dewpoint",
-  "name": "DewPoint Sensor Calculator",
+  "name": "Dew Point Calculator",
   "documentation": "https://github.com/miguelangel-nubla/home-assistant-dewpoint",
+  "issue_tracker": "https://github.com/miguelangel-nubla/home-assistant-dewpoint/issues",
   "dependencies": [],
-  "codeowners": ["@miguelangel-nubla"],
+  "codeowners": ["@miguelangel-nubla", "@lultimouomo", "@ehn"],
   "requirements": ["psychrolib==2.1.0"],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
+

@@ -2,7 +2,7 @@
 Calculate Dew Point based on temperature and humidity sensors
 
 For more details about this platform, please refer to the documentation
-https://github.com/miguelangel-nubla/home-assistant-dewpoint
+https://github.com/ehn/home-assistant-dewpoint
 """
 
 import logging
@@ -14,7 +14,7 @@ import voluptuous as vol
 from homeassistant import util
 from homeassistant.core import callback
 from homeassistant.const import (
-    TEMP_CELSIUS, TEMP_FAHRENHEIT, ATTR_FRIENDLY_NAME, ATTR_ENTITY_ID, CONF_SENSORS,
+    UnitOfTemperature, ATTR_FRIENDLY_NAME, ATTR_ENTITY_ID, CONF_SENSORS,
     EVENT_HOMEASSISTANT_START, ATTR_UNIT_OF_MEASUREMENT, ATTR_TEMPERATURE)
 from homeassistant.helpers.entity import Entity, async_generate_entity_id
 from homeassistant.helpers.event import async_track_state_change
@@ -58,6 +58,7 @@ class DewPointSensor(Entity):
         self.entity_id = async_generate_entity_id(
             ENTITY_ID_FORMAT, device_id, hass=hass
         )
+        self._unique_id = device_id
         self._name = name
 
         self._entity_dry_temp = entity_dry_temp
@@ -82,6 +83,11 @@ class DewPointSensor(Entity):
             EVENT_HOMEASSISTANT_START, sensor_startup)
 
     @property
+    def unique_id(self):
+        """Return the unique_id of the sensor."""
+        return self._unique_id
+
+    @property
     def name(self):
         """Return the name of the sensor."""
         return self._name
@@ -99,7 +105,7 @@ class DewPointSensor(Entity):
     @property
     def unit_of_measurement(self):
         """Return the unit of measurement."""
-        return TEMP_CELSIUS
+        return UnitOfTemperature.CELSIUS
 
     @callback
     def get_dry_temp(self, entity):
@@ -118,13 +124,13 @@ class DewPointSensor(Entity):
             return None
 
         # convert to celsius if necessary
-        if unit == TEMP_FAHRENHEIT:
+        if unit == UnitOfTemperature.FAHRENHEIT:
             return util.temperature.fahrenheit_to_celsius(temp)
-        if unit == TEMP_CELSIUS:
+        if unit == UnitOfTemperature.CELSIUS:
             return temp
         _LOGGER.error("Temp sensor %s has unsupported unit: %s (allowed: %s, "
-                      "%s)", state.entity_id, unit, TEMP_CELSIUS,
-                      TEMP_FAHRENHEIT)
+                      "%s)", state.entity_id, unit, UnitOfTemperature.CELSIUS,
+                      UnitOfTemperature.FAHRENHEIT)
 
         try:
             return self.hass.config.units.temperature(
